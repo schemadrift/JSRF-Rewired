@@ -45,6 +45,7 @@ extern char g_xbox_note[96];
 extern char g_xbox_timer[24];   /* v300 */
 extern int g_xbox_timer_big;    /* v301d: the clear screen's place */
 extern char g_xbox_side_title[32], g_xbox_side_rows[5][48];   /* v301: a panel beside the list menu */
+extern char g_xbox_message[13][96];  /* a message that ends the game: its title, then its lines */
 extern char g_xbox_legend[10][40];   /* v313: photo mode's controls, top-left */
 
 typedef RbOvVert QdVert;        /* u < 0: no texture */
@@ -296,7 +297,8 @@ static void present_overlay_f(int cw, int ch, int flip)
     int quit = xbox_QuitDialogOpen(), settings = xbox_SettingsOpen();
     int menu = xbox_ListMenuOpen(), page = menu || settings;   /* a page of the pause menu */
     if (!quit) s_qd_last_sel = -1;
-    if ((!quit && !page && !g_gl_build_msg[0] && !g_xbox_note[0] && !g_xbox_timer[0] && !g_xbox_legend[0][0])
+    if ((!quit && !page && !g_gl_build_msg[0] && !g_xbox_note[0] && !g_xbox_timer[0] && !g_xbox_legend[0][0]
+            && !g_xbox_message[0][0])
             || cw <= 0 || ch <= 0) return;
     if (!s_qd_state) {
         s_qd_state = qd_setup() ? 1 : -1;
@@ -422,6 +424,30 @@ static void present_overlay_f(int cw, int ch, int flip)
                 qd_frame(320.0f - w / 2, 428.0f, 320.0f + w / 2, 452.0f, 1.6f, 0.9f, edge, box);
                 qd_text(320.5f, 440.0f, 1.45f, 1.9f, 0.45f, 0.22f, m, white);
             }
+        }
+        if (g_xbox_message[0][0]) {
+            /* a message that ends the game, in the middle: its title bar, its lines, and how to go */
+            static const float white[4] = { 0.94f, 0.95f, 0.94f, 1 }, dim[4] = { 0.72f, 0.73f, 0.72f, 1 };
+            static const char go[] = "Press A to close the game";
+            const float rh = 20.0f, wide = 540.0f, x0 = 320.0f - wide / 2, x1 = 320.0f + wide / 2;
+            const char *ttl = g_xbox_message[0];
+            float bt, top;
+            int n = 0, i;
+            while (n < 12 && g_xbox_message[n + 1][0]) n++;
+            bt = 240.0f - (44.0f + n * rh + 40.0f) / 2;
+            top = bt + 44.0f;
+            qd_frame(x0 - 6.0f, bt, x1 + 6.0f, top + n * rh + 40.0f, 1.8f, 1.1f, edge, box);
+            qd_frame(x0 - 2.0f, bt + 6.0f, x1 + 2.0f, bt + 30.0f, 0.0f, 0.8f, bar_edge, teal);
+            if (s_qd_font) qd_ttf_text(320.0f, bt + 18.0f, qd_ttf_scale(ttl, 12.0f, wide - 20.0f), ttl, ink);
+            else qd_text(320.5f, bt + 17.5f, 2.05f, 2.55f, 0.6f, 0.24f, ttl, ink);
+            for (i = 0; i < n; i++) {
+                const char *m = g_xbox_message[i + 1];
+                float cy = top + i * rh + rh / 2;
+                if (s_qd_font) qd_ttf_text(320.0f, cy, qd_ttf_scale(m, 10.0f, wide - 16.0f), m, dim);
+                else qd_text(320.5f, cy, 1.7f, 2.1f, 0.4f, 0.15f, m, dim);
+            }
+            if (s_qd_font) qd_ttf_text(320.0f, top + n * rh + 22.0f, qd_ttf_scale(go, 13.0f, 0.0f), go, white);
+            else qd_text(320.5f, top + n * rh + 22.0f, 2.0f, 2.4f, 0.5f, 0.2f, go, white);
         }
         if (menu) {
             /* v278: the list menu: a title bar, 11 rows around the pick, a hint line */

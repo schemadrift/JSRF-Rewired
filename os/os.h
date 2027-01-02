@@ -10,7 +10,6 @@ extern "C" {
 const char *os_name(void);                        /* "Windows", "Linux" */
 void        os_start(void);                       /* first thing, before any window */
 const char *os_program_dir(void);                 /* the program's folder, with its separator at the end */
-void        os_tell(const char *title, const char *text);   /* a message to the player, waited for */
 int         os_screen_size(int *w, int *h);       /* the main screen's, 0 when it isn't known */
 void        os_setenv(const char *name, const char *value);
 unsigned    os_processor(void);                   /* the one this thread runs on */

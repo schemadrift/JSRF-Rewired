@@ -23,6 +23,7 @@ void window_Set(uint32_t fb_va, uint32_t pitch);
 void window_Present(uint32_t fb_va, uint32_t pitch);
 void render_quit_hold(void);
 void render_prebuild_hold(void);
+void render_message_hold(void);
 
 HostWait g_frame_wait;                 /* how its waits go, for the log (thread_load.cpp) */
 FrameLoad g_frame_load;
@@ -153,6 +154,7 @@ void d3dn_present(uint32_t surf_va, uint32_t pitch, uint32_t draws)
     }
     last_pitch = pitch;
     if (render_active()) {
+        render_message_hold();              /* a message that ends the game (message.cpp) */
         render_prebuild_hold();             /* the shaders of the known setups, made first */
         host_skip_frame();                  /* the cutscene skip's note */
         host_quit_frame();                  /* the quit window: what it offers this frame */

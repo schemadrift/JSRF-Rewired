@@ -9,7 +9,7 @@
 #include "host.h"
 #include "../os/os.h"
 
-#define PORT_VERSION "p301"   // each build sent is kept with its PDB under this name
+#define PORT_VERSION "p306"   // each build sent is kept with its PDB under this name
 extern "C" const char *host_version(void) { return PORT_VERSION; }
 
 extern CActMan * g_lpActMan;
@@ -39,8 +39,10 @@ int main(int argc, char **argv) {
 	if (!host_kernel_init()) return End(1);
 	host_paths_init();
 	host_settings_init();
-	if (!host_game_found()) return End(1);
-	host_saves_init();
+	if (host_game_found()) {   // (else the game only gets as far as the message that says so)
+		host_files_check();
+		host_saves_init();
+	}
 	// the frames shown in the recomp's window (window.c, opened at the first clear)
 	os_setenv("RECOMP_FB_WINDOW", "1");
 	g_lpActMan = new CActMan(NULL, 0);

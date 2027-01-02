@@ -224,7 +224,8 @@ the defaults back.
 | Setting | Default | |
 |---|---|---|
 | `menu` | `0` | Adds a **Debug** page to the pause menu |
-| `info` | `0` | A box with the frame rate, stage, mission, position, state and surface |
+| `info` | `0` | A box with the frame rate, the work each frame takes in milliseconds, stage, mission, position, state and surface |
+| `check_files` | `1` | Tells you at the start if any of the game's files are missing; `0` if you removed some on purpose |
 | `named_logs` | `0` | Keeps the log of every run instead of only the last |
 
 The Debug page has:
@@ -241,6 +242,7 @@ The Debug page has:
 | Problem | What to try |
 |---|---|
 | *The game's files are not in this folder* | The program must be next to `default.xbe` (or `SegaJSRF.xbe`) and `Media` |
+| *… game files are missing or empty* | Copy the whole `Media` folder from your disc again. The full list is in `jsrf_rewired.log` |
 | Linux: it doesn't start | Run it from a terminal to see the error. A missing library or graphics driver must be the **32-bit** one |
 | Steam Deck: an old version still starts | Remove it from Steam and add `jsrf_rewired` again |
 | Wrong or missing graphics | Set `renderer=opengl` and see whether it's still there |

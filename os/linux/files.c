@@ -25,6 +25,7 @@
 #include "objects.h"
 #include "../os.h"
 #include "../../host/port_log.h"
+#include "../../host/host.h"
 
 typedef struct Drives { char game[PATH_MAX], cache[PATH_MAX], saves[PATH_MAX]; } Drives;
 static Drives s_drive;
@@ -217,10 +218,8 @@ void host_paths_init(void)
 	}
 	s_titleId = title_id(xbe);
 	port_log("game folder: %s (%s, title id %08lx)\n", s_drive.game, s_titleId ? xbe : "no XBE found", s_titleId);
-	if (!s_titleId) {
+	if (!s_titleId)
 		port_log("  the game's files are not here: put jsrf_rewired in the game folder or set JSRF_GAME_DIR\n");
-		return;
-	}
 	if (cache != NULL && *cache)
 		snprintf(s_drive.cache, sizeof s_drive.cache, "%s", cache);
 	else
@@ -228,13 +227,13 @@ void host_paths_init(void)
 	snprintf(s_drive.saves, sizeof s_drive.saves, "%.4000s/Savegame", s_drive.game);
 	/* (one brought from elsewhere may be in another case) */
 	find_case(s_drive.saves, n);
-	make_dirs(s_drive.cache);
+	if (s_titleId)
+		make_dirs(s_drive.cache);
 }
 
 /* Whether the game's files are there: nothing can run without them, so the player is told */
 int host_game_found(void)
 {
-	char text[PATH_MAX + 200];
 	struct dirent *e;
 	DIR *d;
 	int n = 0;
@@ -250,9 +249,10 @@ int host_game_found(void)
 		closedir(d);
 		port_log("    %d in all\n", n);
 	}
-	snprintf(text, sizeof text, "The game's files are not in this folder:\n%s\n\n"
-	         "Put jsrf_rewired in the folder with default.xbe and Media.", s_drive.game);
-	os_tell("JSRF Rewired", text);
+	host_message_line("The game's files are not in this folder");
+	host_message_line("%s", s_drive.game);
+	host_message_line(" ");
+	host_message_line("Put jsrf_rewired in the folder with default.xbe and Media.");
 	return 0;
 }
 

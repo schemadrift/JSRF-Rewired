@@ -32,8 +32,6 @@ const char *os_program_dir(void)
     return dir;
 }
 
-void os_tell(const char *title, const char *text) { MessageBoxA(NULL, text, title, MB_OK | MB_ICONERROR); }
-
 int os_screen_size(int *w, int *h)
 {
     *w = GetSystemMetrics(SM_CXSCREEN);

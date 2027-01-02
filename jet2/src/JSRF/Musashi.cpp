@@ -25,6 +25,7 @@ extern CQuadBatch * g_quadBatch;
 extern "C" void port_log(const char * fmt, ...);
 #define PORT_TRACE(step, hr) port_log("start-up: %s %08lx\n", step, (unsigned long)(hr))
 #include "port_screen.h"   // port: the screen's width
+extern "C" int port_message_up(void);   // port: a message that ends the game (host/message.cpp)
 #else
 #define PORT_TRACE(step, hr) ((void)0)
 #endif
@@ -94,6 +95,14 @@ int CMusashi::Init(UINT * instance, UINT window) {
 		res = MGameGL_Initialize(&settings, &g_pMGameGLInterface);
 		PORT_TRACE("MGameGL_Initialize", res);
 		if (res >= 0 && (ret = this->CreateControllerManager(), PORT_TRACE("CreateControllerManager", ret), ret) >= 0) {
+#ifdef JSRF_PORT
+			// port: a message that ends the game is shown here, before any of the game's files is needed: the first
+			// frame in the window holds it for good (host/message.cpp). No such frame in ten seconds: no picture
+			for (int frame = 0; port_message_up() && frame < 600; frame++) {
+				g_pMGameGLInterface->clear(-1);
+				g_pMGameGLInterface->swapDefault();
+			}
+#endif
 			res = g_pMGameGLInterface->CreateFont(-1, "D:\\Media\\Font\\TNRoman.bin", 2, &g_lpTimesNewRoman);
 			PORT_TRACE("CreateFont", res);
 			g_lpTimesNewRoman->setSomeThings(0x10, -1);

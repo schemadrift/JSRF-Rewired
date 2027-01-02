@@ -10,6 +10,7 @@
                                                    (draw_distance.cpp)
      the HUD's size                                port_hud_scale_set (screen.cpp)
      the cutscenes' black bars                     port_letterbox_set (screen.cpp)
+     the logos at the start                        port_skip_intro_set (settings.cpp)
      early test runs                               port_early_testruns_set (mission_select.cpp)
      the menus' transparency                       read by the renderer (xbox_MenuOpacity)
    The renderer, scale, MSAA and widescreen are set up once at start (the 3D's targets and the game's screen
@@ -44,13 +45,14 @@ void __cdecl port_obj_dist_set(float k);                             // draw_dis
 void __cdecl port_stage_fix_set(int on);
 void __cdecl port_hud_scale_set(float k);                            // screen.cpp
 void __cdecl port_letterbox_set(int on);
+void port_skip_intro_set(int on);                                    // settings.cpp
 void __cdecl port_early_testruns_set(int mode);                     // mission_select.cpp
 }
 
 namespace {
 
 enum Id {
-	CAMERA, CAM_INVERT_X, CAM_INVERT_Y, CAM_SPEED, BOOST, BOOST_STRENGTH, OBJ_DIST, POP_IN, HUD_SCALE, MENU_CLEAR, LETTERBOX, TEST_RUNS,
+	CAMERA, CAM_INVERT_X, CAM_INVERT_Y, CAM_SPEED, BOOST, BOOST_STRENGTH, OBJ_DIST, POP_IN, HUD_SCALE, MENU_CLEAR, LETTERBOX, TEST_RUNS, SKIP_LOGOS,
 	RENDERER, SCALE, WINDOW, AA, MSAA, ANISO, VSYNC, WIDESCREEN,
 	VOLUME, MUSIC, EFFECTS, OUTPUT,
 	COUNT
@@ -103,6 +105,7 @@ Setting g_set[COUNT] = {
 	{ "game", "menu_transparency", "Menu Transparency", NULL, 0, 0.0f, 0.9f, 0.05f, "%.0f%%", 100.0f, 1 },
 	{ "game", "letterbox", "Black Bars", LIST(kOffOn), 1 },
 	{ "game", "early_testruns", "Early Test Runs", LIST(kTestRuns), 1 },
+	{ "game", "skip_intro", "Skip Logos", LIST(kOffOn), 1 },
 	{ "video", "renderer", "Renderer", LIST(kRenderer), 0 },
 	{ "video", "scale", "Scale", LIST(kScale), 0 },
 	{ "video", "fullscreen", "Window Mode", LIST(kWindow), 1 },
@@ -131,6 +134,7 @@ const char *const kHelp[COUNT] = {
 	"How much of the game shows through the menus' background. The outlines and text stay solid.",
 	"The black bars at the top and bottom of cutscenes and conversations. Off: the whole picture.",
 	"Roboy's test runs before the end of the story. Story: as each stage's part of the story is done. Souls: once its souls are all held.",
+	"When the game starts, goes straight to the title, without the logos and the warning screen.",
 	"What draws the game: the picture is the same. Vulkan costs the processor less; where it can't start, OpenGL is used.",
 	"The resolution the game is drawn at: 640x480 times this. Auto: the largest that fits your screen.",
 	"Play in a window or full screen (F11 or Alt+Enter also switch).",
@@ -148,9 +152,10 @@ const char *const kHelp[COUNT] = {
 int g_help;   // the help box shown
 
 // a tab's rows: a setting, or a heading (-1 - its index in kHeadings)
-const char *const kHeadings[] = { "Camera", "Boost", "Draw Distance", "Menus", "HUD", "Cutscenes", "Missions" };
+const char *const kHeadings[] = { "Camera", "Boost", "Draw Distance", "Menus", "HUD", "Cutscenes", "Missions", "Start-up" };
 const int kGameplay[] = { -1, CAMERA, CAM_INVERT_X, CAM_INVERT_Y, CAM_SPEED, -2, BOOST, BOOST_STRENGTH,
-                          -3, OBJ_DIST, POP_IN, -5, HUD_SCALE, -6, LETTERBOX, -7, TEST_RUNS, -4, MENU_CLEAR };
+                          -3, OBJ_DIST, POP_IN, -5, HUD_SCALE, -6, LETTERBOX, -7, TEST_RUNS, -4, MENU_CLEAR,
+                          -8, SKIP_LOGOS };
 const int kVideo[] = { RENDERER, SCALE, WINDOW, AA, MSAA, ANISO, VSYNC, WIDESCREEN };
 const int kSound[] = { VOLUME, MUSIC, EFFECTS, OUTPUT };
 struct Tab { const char *name; const int *rows; int count; };
@@ -266,6 +271,7 @@ void Apply(int id) {
 	case POP_IN: port_stage_fix_set(s.choice == 1); break;
 	case HUD_SCALE: port_hud_scale_set(s.value); break;
 	case LETTERBOX: port_letterbox_set(s.choice == 1); break;
+	case SKIP_LOGOS: port_skip_intro_set(s.choice == 1); break;
 	case TEST_RUNS: port_early_testruns_set(s.choice); break;
 	case WINDOW: window_set_fullscreen(s.choice == 1); break;
 	case AA: rb_set_aa(s.options[s.choice].ini); break;

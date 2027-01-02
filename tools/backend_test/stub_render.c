@@ -16,4 +16,4 @@ double ws_fill_latch() { return 0.0; }
 float xbox_MenuOpacity() { return 1.0f; }
 volatile int g_xbox_game_held;
 int g_xbox_timer_big;
-char g_xbox_legend[10][40], g_xbox_note[96], g_xbox_side_rows[5][48], g_xbox_side_title[32], g_xbox_timer[24];
+char g_xbox_message[13][96], g_xbox_legend[10][40], g_xbox_note[96], g_xbox_side_rows[5][48], g_xbox_side_title[32], g_xbox_timer[24];

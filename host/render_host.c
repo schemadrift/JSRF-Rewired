@@ -47,6 +47,7 @@ void (*g_thread_watch_hook)(const char *name);
 /* what the overlays show */
 char g_xbox_legend[10][40];
 char g_xbox_note[96];
+char g_xbox_message[13][96];   /* host.h, MESSAGE_LINES and MESSAGE_WIDTH */
 char g_xbox_side_title[32], g_xbox_side_rows[5][48];
 char g_xbox_timer[24];
 int g_xbox_timer_big;

@@ -2461,6 +2461,26 @@ a time, each checked against the old output:
     `m_aflShortReverbInputFactor`), the port has 1 0 -1 0. The console's notes under 400 Hz fit the table better
     (7.5 dB off on average, 10.8 now), but which signs and delays is not settled.
   p301's run: the barrels are right.
+- (2026-12-31) p302, missing files named (a player's game waited for ever on `Z_ADX\BGM\title.adx`, which wasn't there).
+  `host/file_check.cpp` looks over Media before the game starts, for the 3219 files all six releases have
+  (`host/game_files.h`, names only, made by `tools/file_list.py`): what is missing or empty is told in a message, whole
+  folders by name, and all of it is in the log. The game goes on after it. `[debug] check_files=0` leaves it out.
+  Run on Linux with stand-in files: a whole folder (either case) says nothing; one file, half a copy and no Media do.
+  - The information box has each frame's work again, and the graphics card's time (Vulkan), as the average of half a
+    second (asked). They were counted already; the box still has 10 lines.
+- (2026-12-31) p303, the missing files told in the game's own window, not a message box (asked: the Steam Deck's Game
+  Mode): a box in the middle with their names and "Press A to close the game" (`host/message.cpp`, drawn by overlay.h).
+  The game no longer goes on past it; `[debug] check_files=0` is the way to play without some files. It is shown before
+  the game reads its first file (`CMusashi::Init`), as without Media\Font it ends there. The message for a folder
+  without default.xbe is the same box now; `os_tell` is gone.
+  Run on Linux (OpenGL, stand-in files): one file, half a copy, no Media, no default.xbe; the key for A closes it.
+- (2026-12-31) p304, the information box's work as p263 had it, on the frame rate's line ("60.0 fps  longest 16.9
+  work 0.6 ms"); p302's other layout and the graphics card's time are out.
+- (2026-12-31) p305, Skip Logos in the settings (Gameplay, last): `skip_intro`, which was the ini's alone.
+- (2027-01-01) p306, no sound on Batocera (a player's log: PipeWire "can't make support.system handle", then no audio
+  device): its 32-bit PipeWire plugins are in /lib32, where a 32-bit program doesn't look. `SPA_PLUGIN_DIR` and
+  `PIPEWIRE_MODULE_DIR`, as Batocera sets them for Wine, brought the sound back for the player; the port sets them
+  itself now where those folders are and nothing else has (`os_start`, os/linux/misc.c). p306 itself not tried there.
 
 ## Native Linux: the plan (2026-12-27)
 

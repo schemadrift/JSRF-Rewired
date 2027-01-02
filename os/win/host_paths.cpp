@@ -107,10 +107,10 @@ int host_game_found(void) {
 		FindClose(find);
 		port_log("    %d in all\n", n);
 	}
-	wcscpy(text, L"The game's files are not in this folder:\n");
-	wcscat(text, dir);
-	wcscat(text, L"\\\n\nPut jsrf_rewired.exe in the folder with default.xbe and Media.");
-	MessageBoxW(NULL, text, L"JSRF Rewired", MB_OK | MB_ICONERROR);
+	host_message_line("The game's files are not in this folder");
+	host_message_line("%s", g_gameDir);
+	host_message_line(" ");
+	host_message_line("Put jsrf_rewired.exe in the folder with default.xbe and Media.");
 	return 0;
 }
 

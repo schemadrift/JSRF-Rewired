@@ -2600,6 +2600,22 @@ void render_quit_hold(void)
     fprintf(stderr, "[QUIT] game goes on\n");
 }
 
+/* a message that ends the game (host/message.cpp): held as by the quit window, and never let go */
+extern char g_xbox_message[13][96];
+extern void xbox_MessagePoll(void);
+
+void render_message_hold(void)
+{
+    if (!g_xbox_message[0][0] || !s_last_win || s_state != 1)
+        return;
+    InterlockedExchange(&g_xbox_game_held, 1);
+    for (;;) {
+        gl_window_present(s_last_win);
+        xbox_MessagePoll();
+        Sleep(16);
+    }
+}
+
 /* v253: shaders built before the game starts. At the game's first frame in the window the shaders and
  * pipelines of every known setup (setups.h) are asked for, and the game held there (as by the quit
  * window, its sound too) until they are made, with "Building Shaders (x of y)" at the bottom of the

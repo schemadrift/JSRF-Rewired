@@ -20,17 +20,29 @@ FILE *port_stdout(void) { FILE **at; __asm__("movl stdout@GOT, %0" : "=c"(at)); 
 
 /* ---- os/os.h ---- */
 const char *os_name(void) { return "Linux"; }
+
+/* Batocera keeps its 32-bit PipeWire plugins in /lib32, where its 32-bit libpipewire doesn't look: without these
+   there is no sound. Its own launchers set the same two for Wine. Left alone where they are set already */
+static void pipewire_paths(void)
+{
+	static const struct { const char *name, *folder, *value; } paths[] = {
+		{ "SPA_PLUGIN_DIR", "/lib32/spa-0.2", "/lib32/spa-0.2:/usr/lib/spa-0.2" },
+		{ "PIPEWIRE_MODULE_DIR", "/lib32/pipewire-0.3", "/lib32/pipewire-0.3:/usr/lib/pipewire-0.3" },
+	};
+	for (int i = 0; i < 2; i++)
+		if (!getenv(paths[i].name) && access(paths[i].folder, R_OK | X_OK) == 0) {
+			setenv(paths[i].name, paths[i].value, 1);
+			port_log("sound: %s set to %s\n", paths[i].name, paths[i].value);
+		}
+}
+
 void os_start(void)
 {
+	pipewire_paths();
 	SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");      /* Ctrl+C in a terminal ends the program */
 	SDL_SetHint(SDL_HINT_APP_NAME, "JSRF Rewired");
 	if (chdir(os_program_dir()) != 0)     /* the shaders and photos kept go beside the program, wherever it is started */
 		port_log("the program's folder can't be entered\n");
-}
-void os_tell(const char *title, const char *text)
-{
-	port_log("%s\n", text);
-	SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, text, NULL);
 }
 int os_screen_size(int *w, int *h)
 {
